@@ -7,6 +7,16 @@ A web-based conversational chatbot that provides automated responses to banking-
 **Department:** Computer Science, Nasarawa State University, Keffi
 **Date:** June, 2026
 
+
+<!-- Admin created:
+  Username: admin@bankchat.com
+  Password: admin123
+
+Sample user created:
+  Email: user@test.com
+  Password: user123 -->
+
+
 ---
 
 ## Table of Contents

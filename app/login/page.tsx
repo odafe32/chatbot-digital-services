@@ -1,19 +1,28 @@
 "use client";
 
-import { useState } from "react";
-import { signIn } from "next-auth/react";
+import { useState, useEffect } from "react";
+import { signIn, getSession, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Landmark, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Redirect already-authenticated users to their home page
+  useEffect(() => {
+    if (status === "authenticated" && session) {
+      const role = (session.user as { role?: string })?.role;
+      router.replace(role === "admin" ? "/admin" : "/chat");
+    }
+  }, [status, session, router]);
 
   const validate = () => {
     const newErrors: { email?: string; password?: string } = {};
@@ -53,7 +62,15 @@ export default function LoginPage() {
         setAuthError("Invalid email or password. Please try again.");
         setLoading(false);
       } else if (res?.ok) {
-        router.push("/chat");
+        // Get the session to determine role and redirect accordingly
+        const session = await getSession();
+        const role = (session?.user as { role?: string })?.role;
+
+        if (role === "admin") {
+          router.push("/admin");
+        } else {
+          router.push("/chat");
+        }
         router.refresh();
       } else {
         setAuthError("Something went wrong. Please try again.");
@@ -85,7 +102,7 @@ export default function LoginPage() {
         <div className="text-center">
           <h1 className="text-2xl font-bold">Login</h1>
           <p className="text-sm text-zinc-500 mt-1">
-            Sign in to access the banking chatbot
+            Sign in to access the banking chatbot or admin panel
           </p>
         </div>
 

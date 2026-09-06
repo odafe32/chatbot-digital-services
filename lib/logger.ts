@@ -1,27 +1,28 @@
+import pino from "pino";
+
 /**
- * Simple logger that outputs to the terminal console.
- * Works in Next.js dev server and Vercel production.
- * View logs in your terminal (npm run dev) or Vercel dashboard.
+ * Pino logger — outputs structured logs to the terminal console.
+ * Works in Next.js dev server (terminal) and Vercel production (dashboard).
+ *
+ * Usage:
+ *   logger.info("message")
+ *   logger.info({ userId: "123" }, "user logged in")
+ *   logger.warn("something concerning")
+ *   logger.error({ err }, "something broke")
  */
 
-const timestamp = () => new Date().toISOString();
+const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  transport: process.env.NODE_ENV !== "production"
+    ? {
+        target: "pino-pretty",
+        options: {
+          colorize: true,
+          translateTime: "SYS:yyyy-mm-dd HH:MM:ss",
+          ignore: "pid,hostname",
+        },
+      }
+    : undefined,
+});
 
-export const logger = {
-  info(message: string, ...args: unknown[]) {
-    console.log(`[${timestamp}] INFO: ${message}`, ...args);
-  },
-
-  warn(message: string, ...args: unknown[]) {
-    console.warn(`[${timestamp}] WARN: ${message}`, ...args);
-  },
-
-  error(message: string, ...args: unknown[]) {
-    console.error(`[${timestamp}] ERROR: ${message}`, ...args);
-  },
-
-  debug(message: string, ...args: unknown[]) {
-    if (process.env.NODE_ENV !== "production") {
-      console.debug(`[${timestamp}] DEBUG: ${message}`, ...args);
-    }
-  },
-};
+export default logger;

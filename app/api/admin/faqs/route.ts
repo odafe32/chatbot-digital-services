@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { logger } from "@/lib/logger";
+import logger from "@/lib/logger";
 
 // GET - list all FAQs
 export async function GET() {
   const faqs = await prisma.faq.findMany({
     orderBy: { createdAt: "desc" },
   });
-  logger.info(`Admin FAQs API: fetched ${faqs.length} FAQs`);
+  logger.info({ count: faqs.length }, "Admin FAQs: fetched");
   return NextResponse.json(faqs);
 }
 
@@ -17,14 +17,14 @@ export async function GET() {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session) {
-    logger.warn("Admin FAQs API: unauthorized POST attempt");
+    logger.warn("Admin FAQs: unauthorized POST");
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
   const { question, answer, category } = await req.json();
 
   if (!question || !answer) {
-    logger.warn("Admin FAQs API: POST missing question or answer");
+    logger.warn("Admin FAQs: POST missing question or answer");
     return NextResponse.json(
       { error: "Question and answer are required" },
       { status: 400 }
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     data: { question, answer, category },
   });
 
-  logger.info(`Admin FAQs API: created FAQ id=${faq.id} category=${category || "none"}`);
+  logger.info({ faqId: faq.id, category: category || "none" }, "Admin FAQs: created");
   return NextResponse.json(faq);
 }
 
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session) {
-    logger.warn("Admin FAQs API: unauthorized PUT attempt");
+    logger.warn("Admin FAQs: unauthorized PUT");
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
@@ -54,7 +54,7 @@ export async function PUT(req: Request) {
     data: { question, answer, category },
   });
 
-  logger.info(`Admin FAQs API: updated FAQ id=${id}`);
+  logger.info({ faqId: id }, "Admin FAQs: updated");
   return NextResponse.json(faq);
 }
 
@@ -62,14 +62,14 @@ export async function PUT(req: Request) {
 export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session) {
-    logger.warn("Admin FAQs API: unauthorized DELETE attempt");
+    logger.warn("Admin FAQs: unauthorized DELETE");
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
   const { id } = await req.json();
 
   await prisma.faq.delete({ where: { id } });
-  logger.info(`Admin FAQs API: deleted FAQ id=${id}`);
+  logger.info({ faqId: id }, "Admin FAQs: deleted");
 
   return NextResponse.json({ success: true });
 }

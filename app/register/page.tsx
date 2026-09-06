@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Landmark, ArrowLeft, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +23,14 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  // Redirect already-authenticated users to their home page
+  useEffect(() => {
+    if (status === "authenticated" && session) {
+      const role = (session.user as { role?: string })?.role;
+      router.replace(role === "admin" ? "/admin" : "/chat");
+    }
+  }, [status, session, router]);
 
   const validate = () => {
     const newErrors: {

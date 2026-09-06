@@ -23,35 +23,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { BackToTop } from "@/components/back-to-top";
+import { Navbar } from "../components/navbar";
 
 export default function Home() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-md animate-fade-in-down">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 transition-transform hover:scale-110">
-              <Landmark className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-lg font-bold tracking-tight">
-              Banking FAQ Chatbot
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/login">
-              <Button variant="ghost" size="sm" className="transition-all hover:scale-105">
-                Login
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-600/30">
-                Get Started
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* Hero Section — full screen */}
       <section className="relative flex min-h-[calc(100vh-4rem)] w-full flex-col items-center justify-center overflow-hidden">
@@ -307,8 +285,8 @@ export default function Home() {
                 <Link href="/register" className="text-sm text-muted-foreground hover:text-blue-600 transition-colors">
                   Create Account
                 </Link>
-                <Link href="/admin" className="text-sm text-muted-foreground hover:text-blue-600 transition-colors">
-                  Admin Panel
+                <Link href="/login" className="text-sm text-muted-foreground hover:text-blue-600 transition-colors">
+                  Admin Login
                 </Link>
               </div>
             </div>

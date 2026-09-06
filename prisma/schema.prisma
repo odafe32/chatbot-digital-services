@@ -27,7 +27,7 @@ model User {
 // Table 3.4 - Admins table
 model Admin {
   id           String   @id @default(cuid())
-  username     String   @unique
+  email        String   @unique
   passwordHash String
   role         String   @default("admin")
   createdAt    DateTime @default(now())
