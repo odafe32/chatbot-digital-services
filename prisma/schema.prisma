@@ -1,0 +1,88 @@
+// Prisma schema for Banking FAQ Chatbot
+// Based on thesis data architecture: Users, FAQs, Conversations, Admins, System Logs
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==================== User (Customer) ====================
+// Table 3.1 - Users table
+model User {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  password     String
+  name         String?
+  createdAt    DateTime       @default(now())
+  conversations Conversation[]
+  systemLogs   SystemLog[]
+
+  @@map("users")
+}
+
+// ==================== Admin ====================
+// Table 3.4 - Admins table
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+
+  @@map("admins")
+}
+
+// ==================== FAQ Knowledge Base ====================
+// Table 3.2 - faqs table
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String?
+  createdAt DateTime @default(now())
+
+  @@map("faqs")
+}
+
+// ==================== Conversation ====================
+// Table 3.3 - conversations table
+model Conversation {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String    @default("New Chat")
+  messages  Message[]
+  createdAt DateTime  @default(now())
+
+  @@map("conversations")
+}
+
+// ==================== Message ====================
+// Individual messages within a conversation
+model Message {
+  id        String   @id @default(cuid())
+  convoId   String
+  convo     Conversation @relation(fields: [convoId], references: [id], onDelete: Cascade)
+  role      String   // "user" or "assistant"
+  content   String
+  intent    String?
+  createdAt DateTime @default(now())
+
+  @@map("messages")
+}
+
+// ==================== System Log ====================
+// Table 3.5 - system logs table
+model SystemLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  activity  String
+  status    String   @default("success") // success / error / pending
+  createdAt DateTime @default(now())
+
+  @@map("system_logs")
+}
