@@ -212,7 +212,7 @@ export default function ChatPage() {
       )}
 
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-40 w-72 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col transition-transform duration-200 ${
+        className={`fixed md:sticky top-0 inset-y-0 left-0 z-40 h-screen w-72 shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col transition-transform duration-200 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >

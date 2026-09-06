@@ -19,6 +19,7 @@ model User {
   createdAt    DateTime       @default(now())
   conversations Conversation[]
   systemLogs   SystemLog[]
+  tokenUsage   TokenUsage[]
 
   @@map("users")
 }
@@ -85,4 +86,18 @@ model SystemLog {
   createdAt DateTime @default(now())
 
   @@map("system_logs")
+}
+
+// ==================== Token Usage ====================
+// Tracks daily AI token usage per user to enforce limits
+model TokenUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokens    Int      @default(0)
+  date      DateTime // stores the start of the day (UTC)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@map("token_usage")
 }

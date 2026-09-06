@@ -12,6 +12,39 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 // Change this date or remove the check to re-enable AI.
 const AI_EXPIRY_DATE = new Date("2026-10-30");
 
+// ============================================================
+// Daily token limit — each user can use up to this many AI
+// tokens per day. After the limit is reached, the chatbot
+// falls back to FAQ matching only (no OpenAI calls).
+// Adjust this number to control daily API costs.
+// ============================================================
+const DAILY_TOKEN_LIMIT = 5000;
+
+// Helper: get the start of today (UTC) as a Date
+function startOfTodayUTC(): Date {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
+// Check how many tokens a user has used today
+async function getTodayTokenUsage(userId: string): Promise<number> {
+  const today = startOfTodayUTC();
+  const record = await prisma.tokenUsage.findUnique({
+    where: { userId_date: { userId, date: today } },
+  });
+  return record?.tokens ?? 0;
+}
+
+// Record token usage for a user today (upsert)
+async function recordTokenUsage(userId: string, tokens: number): Promise<void> {
+  const today = startOfTodayUTC();
+  await prisma.tokenUsage.upsert({
+    where: { userId_date: { userId, date: today } },
+    create: { userId, tokens, date: today },
+    update: { tokens: { increment: tokens } },
+  });
+}
+
 // Keywords that indicate a banking-related question.
 // If the user's message contains none of these, we skip OpenAI
 // entirely and respond with an out-of-scope message — saving API
@@ -543,6 +576,23 @@ export async function POST(req: Request) {
   // AI-powered response (active until AI_EXPIRY_DATE)
   // ============================================================
   if (isAIActive() && process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "your_openai_api_key_here") {
+    // Check daily token limit before calling OpenAI
+    const tokensUsedToday = await getTodayTokenUsage(user.id);
+    if (tokensUsedToday >= DAILY_TOKEN_LIMIT) {
+      logger.info({ chatId: chat.id, userId: user.id, tokensUsedToday }, "Chat: daily token limit reached, skipping AI");
+
+      const limitReply = "You've reached your daily limit for AI-powered responses. You can still ask questions — I'll do my best to match them with our FAQ knowledge base. The limit resets daily.";
+
+      await prisma.message.create({
+        data: { convoId: chat.id, role: "assistant", content: limitReply },
+      });
+
+      await prisma.systemLog.create({
+        data: { userId: user.id, activity: `Chat query (token limit reached): ${rawMessage}`, status: "limited" },
+      });
+
+      // Fall through to FAQ fallback below (don't call AI)
+    } else {
     const knowledgeBase = faqs
       .map((f: { question: string; answer: string }) => `Q: ${f.question}\nA: ${f.answer}`)
       .join("\n\n");
@@ -566,8 +616,10 @@ STRICT RULES — follow these exactly:
 
 KNOWLEDGE BASE RULES — follow these exactly:
 - Your ONLY source of information is the knowledge base below. Do NOT use your own general knowledge about banking.
-- If the knowledge base contains a relevant answer, rephrase it naturally in 1–3 short sentences. Do NOT copy it word-for-word, but keep the same meaning.
-- If the knowledge base does NOT contain information about the user's specific question, respond with: "I currently don't have information on that specific topic. Please try rephrasing your question or asking something else."
+- CAREFULLY read through the knowledge base and find ALL Q&A entries that are relevant to the user's question. A question about "transfers" may match multiple entries — pick the ones that actually match what the user is asking about, not just ones that share a word.
+- If the user asks a general question (e.g. "how do transfers work?"), look for entries about that TOPIC. Do NOT pick a specific sub-topic entry (e.g. POS transfers) unless the user specifically mentions it.
+- If you find one or more relevant entries, synthesize a natural 1–3 sentence answer from them. Do NOT copy verbatim — rephrase in your own words while keeping the same meaning.
+- If the knowledge base does NOT contain information that actually answers the user's specific question, respond with: "I currently don't have information on that specific topic. Please try rephrasing your question or asking something else."
 - Do NOT make up answers, give general banking advice, or provide information that isn't in the knowledge base.
 - Do NOT say "based on the knowledge base" or mention the knowledge base to the user.
 
@@ -586,7 +638,15 @@ ${knowledgeBase}`,
       });
 
       const reply = completion.choices[0].message.content ?? "";
-      logger.info({ chatId: chat.id, replyLength: reply.length }, "Chat: OpenAI reply received");
+      const tokensUsed = completion.usage?.total_tokens ?? 0;
+      logger.info({ chatId: chat.id, replyLength: reply.length, tokensUsed }, "Chat: OpenAI reply received");
+
+      // Record token usage for daily limit tracking
+      if (tokensUsed > 0) {
+        await recordTokenUsage(user.id, tokensUsed).catch((err) => {
+          logger.error({ err }, "Chat: failed to record token usage");
+        });
+      }
 
       await prisma.message.create({
         data: { convoId: chat.id, role: "assistant", content: reply },
@@ -601,6 +661,7 @@ ${knowledgeBase}`,
       logger.error({ chatId: chat.id, err: error }, "Chat: OpenAI request failed, falling back to keyword match");
       // Fall through to keyword-based fallback below
     }
+    } // end of else (token limit not reached)
   }
 
   // ============================================================
