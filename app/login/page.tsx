@@ -5,6 +5,7 @@ import { signIn, getSession, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Landmark, ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -60,11 +61,13 @@ export default function LoginPage() {
 
       if (res?.error) {
         setAuthError("Invalid email or password. Please try again.");
+        toast.error("Invalid email or password. Please try again.");
         setLoading(false);
       } else if (res?.ok) {
-        // Get the session to determine role and redirect accordingly
         const session = await getSession();
         const role = (session?.user as { role?: string })?.role;
+
+        toast.success("Login successful! Welcome back.");
 
         if (role === "admin") {
           router.push("/admin");
@@ -74,10 +77,12 @@ export default function LoginPage() {
         router.refresh();
       } else {
         setAuthError("Something went wrong. Please try again.");
+        toast.error("Something went wrong. Please try again.");
         setLoading(false);
       }
     } catch {
       setAuthError("Network error. Please check your connection.");
+      toast.error("Network error. Please check your connection.");
       setLoading(false);
     }
   };

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   BookOpen,
   ScrollText,
+  Users,
   LogOut,
   Home,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import {
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/faqs", label: "Knowledge Base", icon: BookOpen },
+  { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/logs", label: "Logs & Conversations", icon: ScrollText },
 ];
 

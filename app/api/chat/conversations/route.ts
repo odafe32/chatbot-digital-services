@@ -32,7 +32,7 @@ export async function GET() {
   logger.info({ userId: user.id, count: conversations.length }, "Conversations: list fetched");
 
   return NextResponse.json(
-    conversations.map((c) => ({
+    conversations.map((c: typeof conversations[number]) => ({
       id: c.id,
       title: c.title,
       createdAt: c.createdAt.toISOString(),

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Landmark, LogOut, LayoutDashboard, MessageCircle, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -14,6 +15,7 @@ export function Navbar() {
 
   const handleLogout = async () => {
     setLoggingOut(true);
+    toast.success("Logged out successfully. See you next time!");
     await signOut({ callbackUrl: "/" });
   };
 

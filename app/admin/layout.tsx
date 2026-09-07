@@ -5,6 +5,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AlertTriangle, Landmark, LogOut, Menu, X } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AdminLayout({
   children,
@@ -19,6 +20,7 @@ export default function AdminLayout({
 
   const handleLogout = async () => {
     setLoggingOut(true);
+    toast.success("Logged out successfully.");
     await signOut({ callbackUrl: "/login" });
   };
 
@@ -41,7 +43,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black">
+    <div className="h-screen overflow-hidden bg-zinc-50 dark:bg-black flex">
       {/* Mobile top bar */}
       <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 lg:hidden">
         <div className="flex items-center gap-2">
@@ -66,11 +68,11 @@ export default function AdminLayout({
         />
       )}
 
-      {/* Sidebar */}
-      <div
-        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } lg:relative lg:z-0`}
+      {/* Sidebar — fixed on desktop, slide-in on mobile */}
+      <aside
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 transform transition-transform duration-300 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
       >
         {/* Close button on mobile */}
         <button
@@ -86,10 +88,10 @@ export default function AdminLayout({
             setShowLogoutModal(true);
           }}
         />
-      </div>
+      </aside>
 
-      {/* Main content */}
-      <main className="pt-14 p-4 sm:p-6 lg:p-8 lg:ml-64">
+      {/* Main content — scrolls independently */}
+      <main className="flex-1 overflow-y-auto pt-14 lg:pt-0 p-4 sm:p-6 lg:p-8">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>
 

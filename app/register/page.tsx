@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Landmark, ArrowLeft, Mail, Lock, User, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -83,8 +84,10 @@ export default function RegisterPage() {
     if (!res.ok) {
       const data = await res.json();
       setAuthError(data.error || "Registration failed. Please try again.");
+      toast.error(data.error || "Registration failed. Please try again.");
       setLoading(false);
     } else {
+      toast.success("Account created successfully! Please log in.");
       router.push("/login");
     }
   };

@@ -4,6 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { toast } from "sonner";
 import {
   Send,
   MessageCircle,
@@ -184,6 +187,7 @@ export default function ChatPage() {
 
   const handleLogout = async () => {
     setLoggingOut(true);
+    toast.success("Logged out successfully. See you next time!");
     await signOut({ callbackUrl: "/" });
   };
 
@@ -201,7 +205,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-black">
+    <div className="flex h-screen overflow-hidden bg-zinc-50 dark:bg-black">
       {/* ============ Sidebar ============ */}
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -337,9 +341,9 @@ export default function ChatPage() {
       </aside>
 
       {/* ============ Main chat area ============ */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 h-screen overflow-hidden">
         {/* Header */}
-        <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3">
+        <header className="shrink-0 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Mobile menu toggle */}
@@ -431,7 +435,15 @@ export default function ChatPage() {
                       : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === "assistant" ? (
+                    <div className="markdown-content text-sm leading-relaxed">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {msg.content}
+                      </ReactMarkdown>
+                    </div>
+                  ) : (
+                    <span className="whitespace-pre-wrap">{msg.content}</span>
+                  )}
                 </div>
               </div>
             ))}
@@ -451,7 +463,7 @@ export default function ChatPage() {
         </div>
 
         {/* Input */}
-        <div className="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-4">
+        <div className="shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-4 py-4">
           <div className="mx-auto max-w-3xl flex gap-2">
             <textarea
               value={input}

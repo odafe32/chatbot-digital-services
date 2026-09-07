@@ -41,7 +41,7 @@ export async function GET(
     id: conversation.id,
     title: conversation.title,
     createdAt: conversation.createdAt.toISOString(),
-    messages: conversation.messages.map((m) => ({
+    messages: conversation.messages.map((m: typeof conversation.messages[number]) => ({
       id: m.id,
       role: m.role,
       content: m.content,
