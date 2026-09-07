@@ -260,4 +260,4 @@ The chatbot operates within a controlled knowledge base of banking FAQs and digi
 
 ## License
 
-This project is submitted as part of the requirements for the award of a Bachelor of Science (BSc.) degree in Computer Science at Nasarawa State University, Keffi. (c) 2026 Odula Gerard Adegye.
+This project is Built by Godfrey Joseph 
