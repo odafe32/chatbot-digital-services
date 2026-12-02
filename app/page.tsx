@@ -300,12 +300,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground text-center sm:text-left">
               &copy; 2026 Banking FAQ Chatbot. All rights reserved.
             </p>
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Developed by</span>
-              <span className="text-sm font-semibold text-blue-600">
-                Godfrey Joseph
-              </span>
-            </div>
+           
           </div>
         </div>
       </footer>
